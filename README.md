@@ -42,7 +42,7 @@ Automatic maintenance runs at startup and once a minute while the API process ru
 
 ## External PostgreSQL
 
-Copy .env.example to .env; configure DATABASE_URL, strong seed passwords, BACKUP_KEY and utility paths. For a demonstration database, create the target database, then run npm run db:migrate, npm run db:seed, npm run build, and npm run server. db:seed creates fictional demo data and must not initialize a live pharmacy. For an empty production database use npm run db:bootstrap with private PHARMACY_NAME, BOOTSTRAP_OWNER_USERNAME and BOOTSTRAP_OWNER_PASSWORD variables; it creates no demo data. Production requires TLS, COOKIE_SECURE=true, appropriate database permissions, off-device recovery and operational sign-off.
+Copy .env.example to .env; configure DATABASE_URL, strong seed passwords, BACKUP_KEY and utility paths. For a demonstration database, create the target database, then run npm run db:migrate, npm run db:seed, npm run build, and npm run server. db:seed creates fictional demo data and must not initialize a live pharmacy. For an empty production database use npm run db:bootstrap with private PHARMACY_NAME, BOOTSTRAP_OWNER_USERNAME and BOOTSTRAP_ _PASSWORD variables; it creates no demo data. Production requires TLS, COOKIE_SECURE=true, appropriate database permissions, off-device recovery and operational sign-off.
 
 ## Verification
 
