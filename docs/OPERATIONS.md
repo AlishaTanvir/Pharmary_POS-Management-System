@@ -90,7 +90,7 @@ Wait for Recovery draft saved in Point of sale before reloading. A same-tab relo
 
 ## Cashier keyboard guide
 
-In online Point of sale, open Keyboard shortcuts for F2 search, F4 first quantity, F6 customer, F8 discount and F9 payment review. Use Escape to close an idle workspace dialog. During a pending operation, wait for completion. Ctrl+P in an open saved receipt uses Print receipt and its reprint audit; elsewhere browser printing is unchanged. Test Fn/OS conflicts on the actual workstation. See PHASE-18.md.
+In online Point of sale, hold Ctrl+Shift and press 1 for search, 2 for first quantity, 3 for customer, 4 for discount or 5 for payment review. Use the number row above the letters. The Keyboard shortcuts guide also lists the original F2, F4, F6, F8 and F9 keys. Use Escape to close an idle workspace dialog. During a pending operation, wait for completion. Ctrl+P in an open saved receipt uses Print receipt and its reprint audit. See PHASE-18.md.
 
 ## API access review and remaining roadmap
 

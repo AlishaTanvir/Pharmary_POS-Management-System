@@ -1,20 +1,21 @@
 import {useLayoutEffect,useRef,type RefObject} from 'react';
 
-type KeyEvent=Pick<KeyboardEvent,'key'|'altKey'|'ctrlKey'|'metaKey'|'shiftKey'|'repeat'|'isComposing'|'defaultPrevented'>;
+type KeyEvent=Pick<KeyboardEvent,'key'|'code'|'altKey'|'ctrlKey'|'metaKey'|'shiftKey'|'repeat'|'isComposing'|'defaultPrevented'>;
 type Context={page:string;modal:string;busy:boolean;blocked:boolean;canSell:boolean;cartSize:number;hasReceipt:boolean};
 export function cashierShortcut(event:KeyEvent,context:Context){
- if(event.defaultPrevented||event.repeat||event.isComposing||event.altKey||event.shiftKey)return null;
- if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='p'){
+ if(event.defaultPrevented||event.repeat||event.isComposing||event.altKey)return null;
+ if(!event.shiftKey&&(event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='p'){
   if(context.modal!=='receipt'||!context.hasReceipt)return null;
   return context.busy?'wait-print':'print';
  }
- if(event.ctrlKey||event.metaKey||context.page!=='pos'||context.modal||context.busy||context.blocked||!context.canSell)return null;
- switch(event.key){
-  case 'F2':return 'search';
-  case 'F4':return context.cartSize?'quantity':null;
-  case 'F6':return 'customer';
-  case 'F8':return 'discount';
-  case 'F9':return context.cartSize?'payment':null;
+ if(event.metaKey||event.ctrlKey!==event.shiftKey||context.page!=='pos'||context.modal||context.busy||context.blocked||!context.canSell)return null;
+ // Shift can turn a number into punctuation in event.key.
+ switch(event.ctrlKey?event.code:event.key){
+  case 'Digit1':case 'F2':return 'search';
+  case 'Digit2':case 'F4':return context.cartSize?'quantity':null;
+  case 'Digit3':case 'F6':return 'customer';
+  case 'Digit4':case 'F8':return 'discount';
+  case 'Digit5':case 'F9':return context.cartSize?'payment':null;
   default:return null;
  }
 }

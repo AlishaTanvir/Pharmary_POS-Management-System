@@ -4,13 +4,24 @@ import {readFileSync} from 'node:fs';
 import {cashierShortcut} from '../src/cashier-access';
 
 const context={page:'pos',modal:'',busy:false,blocked:false,canSell:true,cartSize:1,hasReceipt:false};
-const key=(value:string,changes:Partial<Parameters<typeof cashierShortcut>[0]>={})=>({key:value,altKey:false,ctrlKey:false,metaKey:false,shiftKey:false,repeat:false,isComposing:false,defaultPrevented:false,...changes});
+const key=(value:string,changes:Partial<Parameters<typeof cashierShortcut>[0]>={})=>({key:value,code:'',altKey:false,ctrlKey:false,metaKey:false,shiftKey:false,repeat:false,isComposing:false,defaultPrevented:false,...changes});
 test('cashier shortcuts match the SRS and preserve OS/modifier, composition and blocked-workspace behavior',()=>{
  for(const [input,action] of [['F2','search'],['F4','quantity'],['F6','customer'],['F8','discount'],['F9','payment']] as const)assert.equal(cashierShortcut(key(input),context),action);
  for(const flag of ['altKey','ctrlKey','metaKey','shiftKey','repeat','isComposing','defaultPrevented'] as const)assert.equal(cashierShortcut(key('F4',{[flag]:true}),context),null);
  for(const blocked of [{page:'inventory'},{modal:'payment'},{busy:true},{blocked:true},{canSell:false}])for(const value of ['F2','F4','F6','F8','F9'])assert.equal(cashierShortcut(key(value),{...context,...blocked}),null);
  assert.equal(cashierShortcut(key('F4'),{...context,cartSize:0}),null);assert.equal(cashierShortcut(key('F9'),{...context,cartSize:0}),null);assert.equal(cashierShortcut(key('F6'),{...context,cartSize:0}),'customer');
  assert.equal(cashierShortcut(key('Escape'),context),null);assert.equal(cashierShortcut(key('Enter'),context),null);
+});
+test('number-row shortcuts require Ctrl+Shift and honor cashier restrictions',()=>{
+ const chord={ctrlKey:true,shiftKey:true};
+ for(const [code,value,action] of [['Digit1','!','search'],['Digit2','@','quantity'],['Digit3','#','customer'],['Digit4','$','discount'],['Digit5','%','payment']] as const){
+  assert.equal(cashierShortcut(key(value,{code,...chord}),context),action);
+  assert.equal(cashierShortcut(key(value,{code,shiftKey:true}),context),null);
+  assert.equal(cashierShortcut(key(code.slice(-1),{code}),context),null);
+ }
+ const payment=key('%',{code:'Digit5',...chord});
+ for(const changes of [{cartSize:0},{modal:'payment'},{blocked:true},{busy:true},{canSell:false}])assert.equal(cashierShortcut(payment,{...context,...changes}),null);
+ assert.equal(cashierShortcut({...payment,isComposing:true},context),null);
 });
 test('receipt print shortcut uses only an open saved receipt and suppresses native printing while its operation is busy',()=>{
  for(const modifier of [{ctrlKey:true},{metaKey:true}]){
