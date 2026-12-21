@@ -1,3 +1,4 @@
+import {liveStockRoutes} from './live-stock';
 import {currencyInput,monetaryPolicy} from './currency-policy';
 import {fieldRoutes} from './field-acceptance';
 import {bankRoutes} from './bank-routes';
@@ -52,7 +53,7 @@ app.use('/api',readinessRoutes(permit));
 app.use('/api',runtimeReadiness());
 app.use('/api',pilotRoutes(permit));
 app.use('/api',fieldRoutes(permit));
-app.use('/api',insightRoutes(permit));
+app.use('/api',insightRoutes(permit));app.use('/api',liveStockRoutes(permit));
 app.use('/api',countSheetRoutes(permit));
 app.use('/api',purchaseOrderRoutes(permit));
 app.use('/api',supplierRoutes(permit));

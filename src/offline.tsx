@@ -1,10 +1,11 @@
+import {isAndroidApp} from './api-request';
 import {CatalogPage} from './catalog-selection';
 import React,{FormEvent,useEffect,useRef,useState} from 'react';
 import type {OfflineSnapshot} from '../server/offline-domain';
 type Api=(path:string,method?:string,body?:unknown)=>Promise<any>;
 const money=(v:number)=>'Rs '+(Number(v||0)/100).toLocaleString('en-PK',{minimumFractionDigits:2,maximumFractionDigits:2});
 const stamp=(v:string)=>new Date(v).toLocaleString('en-PK',{timeZone:'Asia/Karachi',dateStyle:'medium',timeStyle:'short'});
-async function local(path:string,method='GET',body?:unknown){const response=await fetch('/api/local'+path,{method,headers:{'Content-Type':'application/json','X-Local-Request':'1'},body:body===undefined?undefined:JSON.stringify(body)});const value=await response.json();if(!response.ok)throw Error(value.error||'Local counter request failed.');return value}
+async function local(path:string,method='GET',body?:unknown){if(isAndroidApp())throw Error('The offline counter requires the desktop POS server on this device.');const response=await fetch('/api/local'+path,{method,headers:{'Content-Type':'application/json','X-Local-Request':'1'},body:body===undefined?undefined:JSON.stringify(body)});const value=await response.json();if(!response.ok)throw Error(value.error||'Local counter request failed.');return value}
 export function OfflineCounter({api,user}:{api:Api;user:{id:string;name:string;role:string}|null}){const[status,setStatus]=useState<any>(null),[data,setData]=useState<any>(null),[pin,setPin]=useState(''),[password,setPassword]=useState(''),[name,setName]=useState('Counter 01'),[hours,setHours]=useState(8),[quantities,setQuantities]=useState<Record<string,number>>({}),[prepare,setPrepare]=useState(false),[tab,setTab]=useState('checkout'),[query,setQuery]=useState(''),[cart,setCart]=useState<{medicine_id:string;unit_id:string;quantity:number}[]>([]),[cash,setCash]=useState(''),[quote,setQuote]=useState<any>(null),[receipt,setReceipt]=useState<any>(null),[key,setKey]=useState(crypto.randomUUID()),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');const pending=useRef(false),scan=useRef<HTMLInputElement>(null);
  async function refresh(){setStatus(await local('/status'));try{setData(await local('/state'))}catch{setData(null)}}
  useEffect(()=>{refresh().catch(e=>setError(e.message));const timer=setInterval(()=>{if(!pending.current)local('/state').then(setData).catch(()=>setData(null))},15000);return()=>clearInterval(timer)},[]);
