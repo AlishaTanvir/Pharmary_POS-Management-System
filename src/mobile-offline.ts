@@ -12,7 +12,7 @@ const KEY='pharmacy-phone-offline',ENABLED='pharmacy-phone-offline-enabled';
 
 function load():Store|null{try{const v=localStorage.getItem(KEY);return v?JSON.parse(v):null}catch{return null}}
 function save(s:Store|null){if(s)localStorage.setItem(KEY,JSON.stringify(s));else localStorage.removeItem(KEY)}
-export const phoneOfflineEnabled=()=>{try{return localStorage.getItem(ENABLED)==='1'}catch{return false}};
+export const phoneOfflineEnabled=()=>{try{return localStorage.getItem(ENABLED)!=='0'}catch{return true}};
 export function setPhoneOfflineEnabled(on:boolean){localStorage.setItem(ENABLED,on?'1':'0')}
 export const phoneStore=load;
 const digest=(v:unknown)=>JSON.stringify(v);

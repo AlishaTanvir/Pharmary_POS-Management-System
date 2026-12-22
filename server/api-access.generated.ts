@@ -2,7 +2,7 @@
 export const apiAccess = {
   "schema": "pharmacy-api-access/v1",
   "app_version": "0.26.0-dev.2",
-  "route_source_sha256": "17df0f0d65f357ad1e9ecce1156c46b4938cd9916ec2c3b9eea7cd3c8a778df8",
+  "route_source_sha256": "10c64f4cbc119c541109c4ef27f65ad6d105648275c768f5cc85c99142e12734",
   "routes": [
     {
       "method": "POST",
@@ -1656,7 +1656,7 @@ export const apiAccess = {
       "organization_admin": false,
       "confirmation_middleware": false,
       "source": "server/auto-offline.ts",
-      "line": 182,
+      "line": 183,
       "conditional": false
     },
     {
@@ -1694,7 +1694,7 @@ export const apiAccess = {
       "organization_admin": false,
       "confirmation_middleware": false,
       "source": "server/auto-offline.ts",
-      "line": 183,
+      "line": 184,
       "conditional": false
     },
     {
@@ -1751,7 +1751,7 @@ export const apiAccess = {
       "organization_admin": false,
       "confirmation_middleware": false,
       "source": "server/auto-offline.ts",
-      "line": 171,
+      "line": 172,
       "conditional": false
     },
     {

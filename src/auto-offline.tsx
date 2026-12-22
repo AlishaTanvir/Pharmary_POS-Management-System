@@ -84,14 +84,14 @@ export function AutoOfflineSettings({api,arm,onChanged}:{api:Api;arm:ArmState|nu
  async function submit(e:FormEvent,next:boolean){e.preventDefault();setBusy(true);setError('');
   try{await api('/offline/auto/settings','POST',{enabled:next,password,pin:pin||undefined});setEnabled(next);setOpen(false);setPin('');setPassword('');onChanged()}
   catch(err){setError(err instanceof Error?err.message:'Unable to save.')}finally{setBusy(false)}}
- const state=!enabled?'Off':arm?.mode==='armed'?`Ready: ${arm.medicines} medicines prepared for offline sale`:arm?.message||'Preparing…';
+ const state=!enabled?'Off':arm?.mode==='armed'?`On · ready with ${arm.medicines} medicines (same stock as online)`:arm?.message||'Preparing…';
  return <section className="panel auto-offline-card">
   <div className="panel-body">
    <div className="auto-offline-head"><div><h2>Automatic offline mode</h2><p className="muted">When the server or database goes down, this till switches to offline cash sales by itself, and syncs them and switches back when the connection returns.</p></div>
     <span className={'live-badge '+(enabled&&arm?.mode==='armed'?'ok':enabled?'low':'out')}>{state}</span></div>
-   {!open&&<button type="button" className="button secondary" onClick={()=>setOpen(true)}>{enabled?'Change PIN or turn off':'Turn on automatic offline mode'}</button>}
+   {!open&&<button type="button" className="button secondary" onClick={()=>setOpen(true)}>{enabled?'Turn off or set a PIN':'Turn on automatic offline mode'}</button>}
    {open&&<form className="auto-offline-form" onSubmit={e=>submit(e,true)}>
-    <label>Offline PIN (8+ characters){enabled?' — leave blank to keep the current PIN':''}<input type="password" autoComplete="new-password" minLength={8} value={pin} onChange={e=>setPin(e.target.value)} required={!enabled}/></label>
+    <label>Offline PIN (optional, 8+ characters)<input type="password" autoComplete="new-password" minLength={8} value={pin} onChange={e=>setPin(e.target.value)}/></label>
     <label>Your password to approve<input type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} required/></label>
     {error&&<p className="error" role="alert">{error}</p>}
     <div className="auto-offline-actions"><button className="button" disabled={busy}>{enabled?'Save':'Turn on'}</button>

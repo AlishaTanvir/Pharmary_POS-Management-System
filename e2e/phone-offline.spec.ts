@@ -8,6 +8,9 @@ test('phone offline: snapshot holds no stock, sales sync once, session releases'
  await page.goto('/');await page.getByLabel('Username',{exact:true}).fill('owner');await page.getByLabel('Password',{exact:true}).fill(process.env.ADMIN_PASSWORD!);await page.getByRole('button',{name:'Sign in →'}).click();
  await expect(page.getByRole('heading',{name:'Your pharmacy at a glance'})).toBeVisible();
  const call=(path:string,method='GET',body?:unknown,bearer?:string)=>page.evaluate(async({path,method,body,bearer})=>{const me=await fetch('/api/auth/me').then(r=>r.json()).catch(()=>({}));const r=await fetch('/api'+path,{method,headers:{'Content-Type':'application/json',...(me.csrf?{'X-CSRF-Token':me.csrf}:{}),...(bearer?{Authorization:'Bearer '+bearer}:{})},body:body===undefined?undefined:JSON.stringify(body)});return{status:r.status,body:await r.json().catch(()=>null)}},{path,method,body,bearer});
+ // Same login as the Windows till: only one offline device per shift, so pause the till's automatic mode.
+ expect((await call('/offline/auto/settings','POST',{enabled:false,password:process.env.ADMIN_PASSWORD})).status).toBe(200);
+ try{
  const shifts=await call('/shifts');if(!shifts.body.current)expect((await call('/shifts','POST',{opening_paisa:0})).status).toBeLessThan(300);
  const available=async()=>(await call('/medicines?query=896400000001')).body.items[0].available as number;
  const before=await available();
@@ -37,4 +40,5 @@ test('phone offline: snapshot holds no stock, sales sync once, session releases'
  const next=await call('/offline/mobile/arm','POST',{device_id:snapshot.device_id,secret});expect(next.body.mode).toBe('armed');expect(next.body.snapshot.device_id).not.toBe(snapshot.device_id);
  expect((await call('/sync/finish','POST',{device_id:next.body.snapshot.device_id},next.body.secret)).status).toBe(200);
  expect(await available()).toBe(before-2*unit.factor);
+ }finally{expect((await call('/offline/auto/settings','POST',{enabled:true,password:process.env.ADMIN_PASSWORD})).status).toBe(200)}
 });

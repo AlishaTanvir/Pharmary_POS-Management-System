@@ -28,7 +28,8 @@ type Config={snapshot:OfflineSnapshot;secret:string;pin_hash:string;auto?:boolea
 export type ArmResult={mode:'disabled'|'armed'|'no-shift'|'manual-active'|'attention'|'conflict';message?:string;synced?:number;session?:string;expires_at?:string;medicines?:number};
 
 function settingsTable(){const db=localStore().db;db.exec('CREATE TABLE IF NOT EXISTS auto_offline_settings(id INTEGER PRIMARY KEY CHECK(id=1),payload TEXT NOT NULL)');return db}
-export function autoSettings():Settings|null{const row=settingsTable().prepare('SELECT payload FROM auto_offline_settings WHERE id=1').get() as {payload:string}|undefined;return row?localStore().unseal<Settings>(row.payload):null}
+/** Automatic offline mode is ON by default: the offline counter always mirrors the online stock and prices. */
+export function autoSettings():Settings{const row=settingsTable().prepare('SELECT payload FROM auto_offline_settings WHERE id=1').get() as {payload:string}|undefined;return row?localStore().unseal<Settings>(row.payload):{enabled:true,pin_hash:'',updated_by:'',updated_at:''}}
 function saveSettings(s:Settings){settingsTable().prepare('INSERT INTO auto_offline_settings(id,payload) VALUES(1,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload').run(localStore().seal(s))}
 
 const canonical=(v:unknown):unknown=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical((v as any)[k])])):v;
@@ -182,10 +183,9 @@ export function autoOfflineRoutes(permit:(p:string)=>RequestHandler,sync:(force:
  r.get('/offline/auto',permit('sales:write'),(_req,res)=>{const s=autoSettings();res.json({enabled:!!s?.enabled})});
  r.post('/offline/auto/settings',permit('sales:write'),async(req,res)=>{const input=z.object({enabled:z.boolean(),password:z.string().min(1).max(200),pin:z.string().min(8).max(80).optional()}).parse(req.body);const a=actor(res);
   const user=(await pool.query('SELECT password_hash FROM users WHERE id=$1',[a.id])).rows[0];if(!await bcrypt.compare(input.password,user.password_hash))throw new BusinessError('Re-authentication failed.',403);
-  const current=autoSettings();if(input.enabled&&!input.pin&&!current?.pin_hash)throw new BusinessError('Choose an offline PIN of at least 8 characters.');
-  saveSettings({enabled:input.enabled,pin_hash:input.pin?await bcrypt.hash(input.pin,12):current!.pin_hash,updated_by:a.id,updated_at:new Date().toISOString()});
+  const current=autoSettings();  saveSettings({enabled:input.enabled,pin_hash:input.pin?await bcrypt.hash(input.pin,12):current.pin_hash,updated_by:a.id,updated_at:new Date().toISOString()});
   await transaction(db=>audit(db,a,input.enabled?'OFFLINE_AUTO_ENABLED':'OFFLINE_AUTO_DISABLED','till',{}));
-  if(!input.enabled){const c=localConfig();if(c?.auto&&localPhase(c)==='ACTIVE'&&!localStore().sales().length){await transaction(db=>dropIdleAuto(db,c.snapshot.shift_id));localStore().finished()}}
+  if(!input.enabled){const c=localConfig();if(c?.auto&&localPhase(c)==='ACTIVE'&&!localStore().sales().length){await transaction(db=>dropIdleAuto(db,c.snapshot.shift_id));localStore().finished()}if(c?.auto&&localPhase(localConfig())==='FINISHED')localStore().db.prepare('DELETE FROM local_sessions').run()}
   res.json({enabled:input.enabled})});
  r.post('/offline/auto/arm',permit('sales:write'),async(_req,res)=>{const result=await serialized(()=>arm(actor(res),sync));if(result.session)res.setHeader('Set-Cookie',localCookie(result.session));res.json({...result,session:undefined})});
  return r;

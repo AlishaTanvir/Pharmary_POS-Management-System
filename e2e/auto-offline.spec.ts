@@ -22,7 +22,7 @@ test('automatic offline mode: switches on outage, sells locally, syncs once and 
  await page.goto('/#offline');
  const card=page.locator('.auto-offline-card');await expect(card).toBeVisible();
  if(await card.getByRole('button',{name:'Turn on automatic offline mode'}).count()){await card.getByRole('button',{name:'Turn on automatic offline mode'}).click();await card.getByLabel(/Offline PIN/).fill(pin);await card.getByLabel('Your password to approve').fill(password);await card.getByRole('button',{name:'Turn on'}).click()}
- await expect(card.locator('.live-badge')).toContainText('Ready',{timeout:45000});
+ await expect(card.locator('.live-badge')).toContainText(/ready/i,{timeout:45000});
  // Armed till holds no reservation: online availability is unchanged.
  expect(await available(page)).toBe(before);
 
@@ -55,7 +55,7 @@ test('automatic offline mode: switches on outage, sells locally, syncs once and 
   const active=(await db.query("SELECT count(*)::int n FROM offline_devices WHERE auto AND status='ACTIVE'")).rows[0].n;
   expect(active).toBe(1);// re-armed with a fresh snapshot
  }finally{await db.end()}
- // Leave the till as found: automatic mode off releases the idle automatic session.
- const off=await page.evaluate(async password=>{const me=await fetch('/api/auth/me').then(r=>r.json());return(await fetch('/api/offline/auto/settings',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':me.csrf},body:JSON.stringify({enabled:false,password})})).status},password);
+ // Automatic mode is the default; leave it on.
+ const off=await page.evaluate(async password=>{const me=await fetch('/api/auth/me').then(r=>r.json());return(await fetch('/api/offline/auto/settings',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':me.csrf},body:JSON.stringify({enabled:true,password})})).status},password);
  expect(off).toBe(200);
 });
