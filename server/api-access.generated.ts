@@ -2,7 +2,7 @@
 export const apiAccess = {
   "schema": "pharmacy-api-access/v1",
   "app_version": "0.26.0-dev.2",
-  "route_source_sha256": "6d0432505f66ee150e0d5c4c8636781f17d248607301ec9cdac7d2809a0a3890",
+  "route_source_sha256": "17df0f0d65f357ad1e9ecce1156c46b4938cd9916ec2c3b9eea7cd3c8a778df8",
   "routes": [
     {
       "method": "POST",
@@ -13,7 +13,7 @@ export const apiAccess = {
       "organization_admin": false,
       "confirmation_middleware": false,
       "source": "server/index.ts",
-      "line": 92,
+      "line": 93,
       "conditional": true
     },
     {
@@ -127,7 +127,7 @@ export const apiAccess = {
       "organization_admin": false,
       "confirmation_middleware": false,
       "source": "server/index.ts",
-      "line": 64,
+      "line": 65,
       "conditional": false
     },
     {
@@ -139,7 +139,7 @@ export const apiAccess = {
       "organization_admin": false,
       "confirmation_middleware": false,
       "source": "server/index.ts",
-      "line": 41,
+      "line": 42,
       "conditional": false
     },
     {
@@ -159,7 +159,7 @@ export const apiAccess = {
       "organization_admin": false,
       "confirmation_middleware": false,
       "source": "server/index.ts",
-      "line": 66,
+      "line": 67,
       "conditional": false
     },
     {
@@ -179,7 +179,7 @@ export const apiAccess = {
       "organization_admin": false,
       "confirmation_middleware": false,
       "source": "server/index.ts",
-      "line": 65,
+      "line": 66,
       "conditional": false
     },
     {
@@ -199,7 +199,7 @@ export const apiAccess = {
       "organization_admin": false,
       "confirmation_middleware": false,
       "source": "server/index.ts",
-      "line": 67,
+      "line": 68,
       "conditional": false
     },
     {
@@ -459,7 +459,7 @@ export const apiAccess = {
       "organization_admin": false,
       "confirmation_middleware": false,
       "source": "server/index.ts",
-      "line": 70,
+      "line": 71,
       "conditional": false
     },
     {
@@ -1373,7 +1373,7 @@ export const apiAccess = {
       "organization_admin": false,
       "confirmation_middleware": false,
       "source": "server/offline-routes.ts",
-      "line": 26,
+      "line": 27,
       "conditional": false
     },
     {
@@ -1385,7 +1385,7 @@ export const apiAccess = {
       "organization_admin": false,
       "confirmation_middleware": false,
       "source": "server/offline-routes.ts",
-      "line": 20,
+      "line": 21,
       "conditional": false
     },
     {
@@ -1397,7 +1397,7 @@ export const apiAccess = {
       "organization_admin": false,
       "confirmation_middleware": false,
       "source": "server/offline-routes.ts",
-      "line": 22,
+      "line": 23,
       "conditional": false
     },
     {
@@ -1409,7 +1409,7 @@ export const apiAccess = {
       "organization_admin": false,
       "confirmation_middleware": false,
       "source": "server/offline-routes.ts",
-      "line": 25,
+      "line": 26,
       "conditional": false
     },
     {
@@ -1421,7 +1421,7 @@ export const apiAccess = {
       "organization_admin": false,
       "confirmation_middleware": false,
       "source": "server/offline-routes.ts",
-      "line": 23,
+      "line": 24,
       "conditional": false
     },
     {
@@ -1433,7 +1433,7 @@ export const apiAccess = {
       "organization_admin": false,
       "confirmation_middleware": false,
       "source": "server/offline-routes.ts",
-      "line": 21,
+      "line": 22,
       "conditional": false
     },
     {
@@ -1445,7 +1445,7 @@ export const apiAccess = {
       "organization_admin": false,
       "confirmation_middleware": false,
       "source": "server/offline-routes.ts",
-      "line": 17,
+      "line": 18,
       "conditional": false
     },
     {
@@ -1457,7 +1457,7 @@ export const apiAccess = {
       "organization_admin": false,
       "confirmation_middleware": false,
       "source": "server/offline-routes.ts",
-      "line": 24,
+      "line": 25,
       "conditional": false
     },
     {
@@ -1469,7 +1469,7 @@ export const apiAccess = {
       "organization_admin": false,
       "confirmation_middleware": false,
       "source": "server/offline-routes.ts",
-      "line": 18,
+      "line": 19,
       "conditional": false
     },
     {
@@ -1491,7 +1491,7 @@ export const apiAccess = {
       "organization_admin": false,
       "confirmation_middleware": false,
       "source": "server/index.ts",
-      "line": 68,
+      "line": 69,
       "conditional": false
     },
     {
@@ -1508,7 +1508,7 @@ export const apiAccess = {
       "organization_admin": false,
       "confirmation_middleware": false,
       "source": "server/index.ts",
-      "line": 69,
+      "line": 70,
       "conditional": false
     },
     {
@@ -1525,7 +1525,7 @@ export const apiAccess = {
       "organization_admin": false,
       "confirmation_middleware": false,
       "source": "server/index.ts",
-      "line": 73,
+      "line": 74,
       "conditional": false
     },
     {
@@ -1581,7 +1581,7 @@ export const apiAccess = {
       "organization_admin": false,
       "confirmation_middleware": false,
       "source": "server/index.ts",
-      "line": 74,
+      "line": 75,
       "conditional": false
     },
     {
@@ -1637,7 +1637,64 @@ export const apiAccess = {
       "organization_admin": false,
       "confirmation_middleware": false,
       "source": "server/index.ts",
-      "line": 71,
+      "line": 72,
+      "conditional": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/offline/auto",
+      "boundary": "SESSION",
+      "permissions": [
+        "sales:write"
+      ],
+      "roles": [
+        "OWNER",
+        "MANAGER",
+        "PHARMACIST",
+        "CASHIER"
+      ],
+      "organization_admin": false,
+      "confirmation_middleware": false,
+      "source": "server/auto-offline.ts",
+      "line": 182,
+      "conditional": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/offline/auto/arm",
+      "boundary": "SESSION",
+      "permissions": [
+        "sales:write"
+      ],
+      "roles": [
+        "OWNER",
+        "MANAGER",
+        "PHARMACIST",
+        "CASHIER"
+      ],
+      "organization_admin": false,
+      "confirmation_middleware": false,
+      "source": "server/auto-offline.ts",
+      "line": 190,
+      "conditional": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/offline/auto/settings",
+      "boundary": "SESSION",
+      "permissions": [
+        "sales:write"
+      ],
+      "roles": [
+        "OWNER",
+        "MANAGER",
+        "PHARMACIST",
+        "CASHIER"
+      ],
+      "organization_admin": false,
+      "confirmation_middleware": false,
+      "source": "server/auto-offline.ts",
+      "line": 183,
       "conditional": false
     },
     {
@@ -1656,7 +1713,7 @@ export const apiAccess = {
       "organization_admin": false,
       "confirmation_middleware": false,
       "source": "server/offline-routes.ts",
-      "line": 32,
+      "line": 33,
       "conditional": false
     },
     {
@@ -1675,7 +1732,26 @@ export const apiAccess = {
       "organization_admin": false,
       "confirmation_middleware": false,
       "source": "server/offline-routes.ts",
-      "line": 31,
+      "line": 32,
+      "conditional": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/offline/mobile/arm",
+      "boundary": "SESSION",
+      "permissions": [
+        "sales:write"
+      ],
+      "roles": [
+        "OWNER",
+        "MANAGER",
+        "PHARMACIST",
+        "CASHIER"
+      ],
+      "organization_admin": false,
+      "confirmation_middleware": false,
+      "source": "server/auto-offline.ts",
+      "line": 171,
       "conditional": false
     },
     {
@@ -1694,7 +1770,7 @@ export const apiAccess = {
       "organization_admin": false,
       "confirmation_middleware": false,
       "source": "server/offline-routes.ts",
-      "line": 30,
+      "line": 31,
       "conditional": false
     },
     {
@@ -1978,7 +2054,7 @@ export const apiAccess = {
       "organization_admin": false,
       "confirmation_middleware": false,
       "source": "server/index.ts",
-      "line": 83,
+      "line": 84,
       "conditional": false
     },
     {
@@ -1994,7 +2070,7 @@ export const apiAccess = {
       "organization_admin": false,
       "confirmation_middleware": false,
       "source": "server/index.ts",
-      "line": 84,
+      "line": 85,
       "conditional": false
     },
     {
@@ -2128,7 +2204,7 @@ export const apiAccess = {
       "organization_admin": false,
       "confirmation_middleware": false,
       "source": "server/index.ts",
-      "line": 76,
+      "line": 77,
       "conditional": false
     },
     {
@@ -2186,7 +2262,7 @@ export const apiAccess = {
       "organization_admin": false,
       "confirmation_middleware": false,
       "source": "server/index.ts",
-      "line": 77,
+      "line": 78,
       "conditional": false
     },
     {
@@ -2244,7 +2320,7 @@ export const apiAccess = {
       "organization_admin": false,
       "confirmation_middleware": false,
       "source": "server/index.ts",
-      "line": 72,
+      "line": 73,
       "conditional": false
     },
     {
@@ -2357,7 +2433,7 @@ export const apiAccess = {
       "organization_admin": false,
       "confirmation_middleware": false,
       "source": "server/index.ts",
-      "line": 80,
+      "line": 81,
       "conditional": false
     },
     {
@@ -2376,7 +2452,7 @@ export const apiAccess = {
       "organization_admin": false,
       "confirmation_middleware": false,
       "source": "server/index.ts",
-      "line": 79,
+      "line": 80,
       "conditional": false
     },
     {
@@ -2397,7 +2473,7 @@ export const apiAccess = {
       "organization_admin": false,
       "confirmation_middleware": false,
       "source": "server/index.ts",
-      "line": 81,
+      "line": 82,
       "conditional": false
     },
     {
@@ -2439,7 +2515,7 @@ export const apiAccess = {
       "organization_admin": false,
       "confirmation_middleware": false,
       "source": "server/index.ts",
-      "line": 82,
+      "line": 83,
       "conditional": false
     },
     {
@@ -2458,7 +2534,7 @@ export const apiAccess = {
       "organization_admin": false,
       "confirmation_middleware": false,
       "source": "server/index.ts",
-      "line": 78,
+      "line": 79,
       "conditional": false
     },
     {
@@ -2828,7 +2904,7 @@ export const apiAccess = {
       "organization_admin": false,
       "confirmation_middleware": false,
       "source": "server/index.ts",
-      "line": 75,
+      "line": 76,
       "conditional": false
     },
     {
@@ -2858,7 +2934,31 @@ export const apiAccess = {
       "organization_admin": false,
       "confirmation_middleware": false,
       "source": "server/offline-routes.ts",
-      "line": 34,
+      "line": 35,
+      "conditional": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/sync/finish",
+      "boundary": "DEVICE_SECRET",
+      "permissions": [],
+      "roles": [],
+      "organization_admin": false,
+      "confirmation_middleware": false,
+      "source": "server/offline-routes.ts",
+      "line": 38,
+      "conditional": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/sync/reserve",
+      "boundary": "DEVICE_SECRET",
+      "permissions": [],
+      "roles": [],
+      "organization_admin": false,
+      "confirmation_middleware": false,
+      "source": "server/offline-routes.ts",
+      "line": 37,
       "conditional": false
     },
     {
@@ -2948,7 +3048,7 @@ export const apiAccess = {
       "organization_admin": true,
       "confirmation_middleware": false,
       "source": "server/index.ts",
-      "line": 85,
+      "line": 86,
       "conditional": false
     },
     {
@@ -2964,7 +3064,7 @@ export const apiAccess = {
       "organization_admin": true,
       "confirmation_middleware": false,
       "source": "server/index.ts",
-      "line": 87,
+      "line": 88,
       "conditional": false
     },
     {
@@ -2980,7 +3080,7 @@ export const apiAccess = {
       "organization_admin": true,
       "confirmation_middleware": false,
       "source": "server/index.ts",
-      "line": 86,
+      "line": 87,
       "conditional": false
     },
     {
@@ -2996,7 +3096,7 @@ export const apiAccess = {
       "organization_admin": true,
       "confirmation_middleware": false,
       "source": "server/index.ts",
-      "line": 88,
+      "line": 89,
       "conditional": false
     },
     {
@@ -3008,7 +3108,7 @@ export const apiAccess = {
       "organization_admin": false,
       "confirmation_middleware": false,
       "source": "server/index.ts",
-      "line": 34,
+      "line": 35,
       "conditional": false
     }
   ]

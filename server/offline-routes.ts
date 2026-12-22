@@ -7,11 +7,12 @@ import {BusinessError} from './domain';
 import {Actor} from './services';
 import {localStore} from './local-store';
 import {offlineCart,offlineEvent} from './offline-domain';
+import {ensureAutoReservations,mobileReserve,mobileFinish} from './auto-offline';
 import {authenticateDevice,finishDevice,prepareDevice,prepareInput,syncEvent} from './offline-service';
 const localCookie=(value:string,clear=false)=>`offline_session=${value}; HttpOnly; SameSite=Strict; Path=/api/local; Max-Age=${clear?0:1800}${process.env.COOKIE_SECURE==='true'?'; Secure':''}`;
 const cookie=(raw:string|undefined)=>raw?.split(';').map(s=>s.trim()).find(s=>s.startsWith('offline_session='))?.slice(16)||'';
 let syncing=false;
-export async function synchronizeLocal(force=false){if(syncing)return{busy:true};syncing=true;let count=0;try{const store=localStore(),c=store.configuration();if(!c)return{count:0};for(const item of store.pending(force)){try{const result=await transaction(db=>syncEvent(db,c.snapshot.device_id,c.secret,item.event));store.acknowledge(item.event_id,result);count++}catch(e){store.retry(item.event_id,e instanceof BusinessError?e.message:'Server unavailable. The saved invoice will retry without posting twice.');break}}return{count}}finally{syncing=false}}
+export async function synchronizeLocal(force=false){if(syncing)return{busy:true};syncing=true;let count=0;try{const store=localStore(),c=store.configuration();if(!c)return{count:0};if(store.pending(force).length){try{await ensureAutoReservations(c)}catch{return{count:0}}}for(const item of store.pending(force)){try{const result=await transaction(db=>syncEvent(db,c.snapshot.device_id,c.secret,item.event));store.acknowledge(item.event_id,result);count++}catch(e){store.retry(item.event_id,e instanceof BusinessError?e.message:'Server unavailable. The saved invoice will retry without posting twice.');break}}return{count}}finally{syncing=false}}
 export function localRoutes(){const r=Router();
  r.use((req,_res,next)=>{assertLocalRequest(req);next()});
  r.get('/status',(_req,res)=>{const c=localStore().configuration();res.json({prepared:!!c,phase:c?localStore().state(c.snapshot.device_id).phase:null})});
@@ -31,5 +32,8 @@ export function offlineCentralRoutes(permit:(p:string)=>RequestHandler){const r=
  r.get('/offline/devices',permit('reports'),async(_req,res)=>res.json((await pool.query("SELECT d.id,d.name,d.user_id,d.status,d.issued_at,d.expires_at,u.name cashier,COALESCE((SELECT sum(remaining) FROM offline_reservations r WHERE r.device_id=d.id),0) reserved_units FROM offline_devices d JOIN users u ON u.id=d.user_id WHERE d.branch_id=$1 ORDER BY d.issued_at DESC LIMIT 100",[res.locals.actor.branch_id])).rows));
  r.get('/offline/conflicts',permit('audit:read'),async(_req,res)=>res.json((await pool.query("SELECT s.*,d.name counter,u.name cashier FROM sync_events s JOIN offline_devices d ON d.id=s.device_id JOIN users u ON u.id=d.user_id WHERE d.branch_id=$1 AND s.status='CONFLICT' ORDER BY s.created_at DESC LIMIT 100",[res.locals.actor.branch_id])).rows));return r;
 }
-export function syncRoutes(){const r=Router();r.post('/events',async(req,res)=>{const secret=req.headers.authorization?.replace(/^Bearer /,'')||'';if(!/^[a-f0-9]{64}$/.test(secret))throw new BusinessError('Device authentication is required.',401);const input=z.object({device_id:z.string().uuid(),event:offlineEvent}).parse(req.body);res.json(await transaction(db=>syncEvent(db,input.device_id,secret,input.event)))});return r}
+export function syncRoutes(){const r=Router();r.post('/events',async(req,res)=>{const secret=req.headers.authorization?.replace(/^Bearer /,'')||'';if(!/^[a-f0-9]{64}$/.test(secret))throw new BusinessError('Device authentication is required.',401);const input=z.object({device_id:z.string().uuid(),event:offlineEvent}).parse(req.body);res.json(await transaction(db=>syncEvent(db,input.device_id,secret,input.event)))});
+ const bearer=(h?:string)=>{const s=h?.replace(/^Bearer /,'')||'';if(!/^[a-f0-9]{64}$/.test(s))throw new BusinessError('Device authentication is required.',401);return s};
+ r.post('/reserve',async(req,res)=>{await mobileReserve(bearer(req.headers.authorization),req.body);res.json({ok:true})});
+ r.post('/finish',async(req,res)=>{await mobileFinish(bearer(req.headers.authorization),req.body);res.json({ok:true})});return r}
 export function startOfflineSync(){const timer=setInterval(()=>void synchronizeLocal().catch(()=>{}),15000);timer.unref();return()=>clearInterval(timer)}
